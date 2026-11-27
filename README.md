@@ -18,6 +18,10 @@ App para controlar os aluguéis da loja: clientes, endereços, itens, preços, f
 
 Nesta versão os aluguéis ficam salvos no próprio aparelho. Cada celular tem a sua lista. Use **Baixar backup** na agenda de vez em quando e **Restaurar backup** para passar os dados para outro aparelho.
 
+## Senha dos relatórios
+
+Na primeira vez que abrir a aba Relatórios, o app pede para criar uma senha de 4 dígitos. Nesta versão a senha fica guardada em cada aparelho. Se esquecer a senha, apague os dados do site no navegador (isso também apaga os aluguéis do aparelho, então baixe um backup antes).
+
 ## Atualizar o app
 
 Ao trocar algum arquivo, mude também o nome do cache em `sw.js` (`chiquinho-v1` → `chiquinho-v2`) para os celulares baixarem a nova versão.

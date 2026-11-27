@@ -27,6 +27,7 @@
 --card:light-dark(#fff,#12233a);--line:light-dark(#dfe5ee,#26384f);--ok:light-dark(#1f7a3d,#5fd38a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 header{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) 0 max(4vw,14px,env(safe-area-inset-left));border-bottom:4px solid #f97316}
 .marca{display:flex;align-items:center;gap:12px;margin-bottom:10px}.marca img{width:64px;height:64px;border-radius:50%;flex:none;background:#fff}
@@ -110,6 +111,12 @@ legend{font-weight:800;padding:0 6px}
 .heat th:first-child,.heat td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}.heat td{font-variant-numeric:tabular-nums}
 .heat tr:last-child td{font-weight:800}
 @media(max-width:600px){.kpi b{font-size:20px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.col small{display:none}.cols{height:200px}.hb{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto}}
+.pin{max-width:340px;margin:10px auto 30px;text-align:center;color:var(--ink)}.pin h3{margin:6px 0 2px;font-size:20px}
+.dots{display:flex;justify-content:center;gap:14px;margin:16px 0}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--navy)}.dots i.on{background:#f97316;border-color:#f97316}
+.dots.erro{animation:tremer .35s}@keyframes tremer{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pad button{justify-content:center;font-size:22px;min-height:58px;background:var(--ice2);color:var(--ink)}
+.pad button.x{background:none}
+@media(prefers-reduced-motion:reduce){.dots.erro{animation:none}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;display:none;z-index:9}
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);max-width:380px}
 @media(max-width:600px){.c4,.c3,.c2{grid-column:span 6}.ruas{columns:1}fieldset{grid-template-columns:1fr}nav a{padding:10px 9px;font-size:14px}.marca img{width:52px;height:52px}header h1{font-size:22px}}
@@ -193,11 +200,20 @@ dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);max-w
 </section>
 <section class="view" id="v-relatorios">
   <h2>Relatórios</h2>
+  <div id="relBloq" class="pin">
+    <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>
+    <h3 id="pinTit">Área protegida</h3><p class="note" id="pinMsg"></p>
+    <div class="dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+    <div class="pad" id="pinPad"></div>
+    <button type="button" id="pinVoltar" hidden>Cancelar troca de senha</button>
+  </div>
+  <div id="relConteudo" hidden>
   <div class="bar">
     <div><label for="rAno">Ano</label><select id="rAno"></select></div>
     <div><label for="rMes">Mês</label><select id="rMes"></select></div>
     <div><label for="rCidR">Cidade</label><select id="rCidR"><option value="">Todas</option></select></div>
     <button class="pri" type="button" id="btXls">Baixar planilha Excel</button>
+    <button type="button" id="btBloq">Bloquear</button><button type="button" id="btTrocaPin">Trocar senha</button>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="painel"><h3 id="tFat"></h3><p class="note">Toque num mês para ver só ele.</p><div class="cols" id="gFat"></div></div>
@@ -206,6 +222,7 @@ dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);max-w
     <div class="painel"><h3 id="tCid"></h3><div id="gCid"></div></div>
   </div>
   <div class="painel"><h3 id="tHeatT"></h3><div class="scroll"><table class="heat" id="tHeat"></table></div></div>
+  </div>
 </section>
 </main>
 <dialog id="dlg"><p id="dlgTxt"></p><div style="display:flex;gap:8px;justify-content:end"><button id="dlgNo">Cancelar</button><button class="pri" id="dlgSim">Excluir</button></div></dialog>
@@ -254,7 +271,7 @@ const VIEWS=["agenda","novo","ruas","relatorios"];
 function rota(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"agenda";
   for(const x of VIEWS){$("v-"+x).classList.toggle("on",x==v)}
   for(const a of document.querySelectorAll("nav a"))a.classList.toggle("on",a.dataset.v==v);
-  if(v=="ruas")renderRuas();if(v=="relatorios")renderRel()}
+  if(v!="relatorios")RELOK=false;if(v=="ruas")renderRuas();if(v=="relatorios")renderRel()}
 addEventListener("hashchange",rota);
 
 /* ruas */
@@ -370,6 +387,7 @@ function filtroRel(comMes=true){const y=$("rAno").value,m=$("rMes").value,c=$("r
   return ALUG.filter(a=>a.entrega&&a.entrega.slice(0,4)==y&&(!comMes||!m||+a.entrega.slice(5,7)==m)&&(!c||a.cidade==c))}
 function periodo(){const m=$("rMes").value;return(m?MESES_L[m-1]+" de ":"")+$("rAno").value}
 function renderRel(){
+  if(!pinOk())return;
   const ys=anos(),cur=$("rAno").value;$("rAno").innerHTML=ys.map(y=>`<option${y==cur?" selected":""}>${y}</option>`).join("");
   const anoT=filtroRel(false),f=filtroRel(true),mSel=+$("rMes").value;
   const fat=f.reduce((s,a)=>s+num(a.valor),0),fr=f.reduce((s,a)=>s+num(a.frete),0),rec=f.filter(a=>!a.pago).reduce((s,a)=>s+num(a.valor),0);
@@ -530,9 +548,36 @@ $("ruaOficial").addEventListener("input",()=>{$("ofInfo").textContent="";const t
 $("ruaOficial").addEventListener("focus",()=>$("ruaOficial").dispatchEvent(new Event("input")));
 sug2.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=sug2._res[+b.dataset.i];$("ruaOficial").value=r.n;if(!$("bairro").value)$("bairro").value=r.b;sug2.style.display="none";mapaForm()});
 
+
+/* senha dos relatórios */
+let PIN_HASH,RELOK=false,PIN_ETAPA="entrar",PIN_ENT="",PIN_PRIM="";
+async function hashPin(p){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("chiquinho-relatorio:"+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function salvaPin(hs){if(db){await db.doc("config/relatorio").set({hash:hs,atualizado:new Date().toISOString()})}else{try{localStorage.setItem("pinRelatorio",hs)}catch(e){}}PIN_HASH=hs}
+$("pinPad").innerHTML=[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":`<button type="button" data-k="${k}" ${k=="⌫"?'class="x" aria-label="Apagar"':""}>${k}</button>`).join("");
+function pinTela(){const msgs={entrar:["Área protegida","Digite a senha de 4 dígitos para ver os relatórios."],criar1:["Criar senha","Escolha uma senha de 4 dígitos para proteger os relatórios."],criar2:["Confirmar senha","Digite a mesma senha de novo."]};
+  const[t,m]=PIN_HASH===undefined?["Carregando…",""]:msgs[PIN_ETAPA];$("pinTit").textContent=t;if(!$("pinMsg").dataset.fixo)$("pinMsg").textContent=m;
+  [...$("pinDots").children].forEach((d,i)=>d.classList.toggle("on",i<PIN_ENT.length));$("pinVoltar").hidden=!(RELOK===false&&PIN_TROCA)}
+let PIN_TROCA=false;
+function pinOk(){const ok=RELOK&&!PIN_TROCA;$("relBloq").hidden=ok;$("relConteudo").hidden=!ok;
+  if(!ok){if(PIN_HASH!==undefined&&!PIN_TROCA)PIN_ETAPA=PIN_HASH?"entrar":(PIN_ETAPA=="criar2"?"criar2":"criar1");pinTela()}return ok}
+async function pinTecla(k){if(PIN_HASH===undefined)return;delete $("pinMsg").dataset.fixo;
+  if(k=="⌫"){PIN_ENT=PIN_ENT.slice(0,-1);pinTela();return}
+  if(PIN_ENT.length>=4)return;PIN_ENT+=k;pinTela();if(PIN_ENT.length<4)return;
+  const p=PIN_ENT;await new Promise(r=>setTimeout(r,120));PIN_ENT="";
+  const erro=t=>{$("pinMsg").textContent=t;$("pinMsg").dataset.fixo=1;const d=$("pinDots");d.classList.remove("erro");void d.offsetWidth;d.classList.add("erro");pinTela()};
+  if(PIN_ETAPA=="entrar"){if(await hashPin(p)==PIN_HASH){RELOK=true;renderRel()}else erro("Senha incorreta. Tente de novo.");return}
+  if(PIN_ETAPA=="criar1"){PIN_PRIM=p;PIN_ETAPA="criar2";pinTela();return}
+  if(PIN_ETAPA=="criar2"){if(p!=PIN_PRIM){PIN_ETAPA="criar1";erro("As senhas não são iguais. Comece de novo.");return}
+    try{await salvaPin(await hashPin(p));PIN_TROCA=false;RELOK=true;toast("Senha salva");renderRel()}catch(e){PIN_ETAPA="criar1";erro("Não foi possível salvar a senha ("+(e?.code||"erro")+").")}}}
+$("pinPad").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b)pinTecla(b.dataset.k)});
+document.addEventListener("keydown",e=>{if($("relBloq").hidden||!$("v-relatorios").classList.contains("on"))return;if(/^[0-9]$/.test(e.key))pinTecla(e.key);else if(e.key=="Backspace")pinTecla("⌫")});
+$("btBloq").addEventListener("click",()=>{RELOK=false;PIN_ENT="";renderRel()});
+$("btTrocaPin").addEventListener("click",()=>{PIN_TROCA=true;RELOK=false;PIN_ETAPA="criar1";PIN_ENT="";renderRel()});
+$("pinVoltar").addEventListener("click",()=>{PIN_TROCA=false;RELOK=true;renderRel()});
+
 /* início */
 $("fData").value=hoje();limpar();rota();render();
-const fallback=()=>{try{ALUG=JSON.parse(localStorage.getItem("alugueis")||"[]")}catch(e){ALUG=[]}render();
+const fallback=()=>{try{PIN_HASH=localStorage.getItem("pinRelatorio")||null}catch(e){PIN_HASH=null}try{ALUG=JSON.parse(localStorage.getItem("alugueis")||"[]")}catch(e){ALUG=[]}render();
   $("status").textContent="Os aluguéis ficam salvos neste aparelho. Baixe um backup de vez em quando para não perder nada.";$("backup").hidden=false};
 $("btExp").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(ALUG,null,1)],{type:"application/json"}));a.download="backup-alugueis-"+hoje()+".json";document.body.appendChild(a);a.click();a.remove()});
 $("fImp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d))throw 0;
@@ -541,6 +586,7 @@ if("serviceWorker" in navigator&&window.top===window&&location.protocol=="https:
 (async()=>{try{db=window.claude?await window.claude.use("db"):null}catch(e){db=null}
   if(!db){fallback();return}
   col=db.collection("alugueis");
+  db.doc("config/relatorio").onSnapshot(s=>{PIN_HASH=s.exists?(s.data().hash||null):null;if($("v-relatorios").classList.contains("on"))renderRel()},()=>{PIN_HASH=PIN_HASH??null;if($("v-relatorios").classList.contains("on"))renderRel()});
   const tm=setTimeout(()=>{$("status").textContent="Não foi possível conectar ainda. Os dados podem estar desatualizados."},10000);
   col.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(tm);$("status").textContent=`${s.size} aluguéis salvos na nuvem.`}
     ALUG=s.docs.map(d=>({id:d.id,...d.data()}));render()},
