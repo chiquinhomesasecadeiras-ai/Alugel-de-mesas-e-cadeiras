@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142c46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chiquinho">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Chiquinho Mesas e Cadeiras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Paleta da marca: azul-marinho #142c46 (60%), laranja #f97316 (30%), branco (10%)
+   VOICE: balcão de loja de aluguel — direto, rápido, letras grandes, feito para usar no celular durante a entrega
+   IDEA: a comanda / ficha de pedido de entrega, com picote e carimbo de status
+   PICTURE: a agenda do dia com as fichas e a "carga do caminhão" (total de itens a separar)
+   COLOUR and TYPE: branco, vermelho toalha de festa #c8102e dominante, azul gelo #38b6e8 como acento; Archivo 800/400
+   LAYOUT: barra de abas no topo, conteúdo em uma coluna até 1100px, fichas em grade que vira uma coluna no celular */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1828);--ink:light-dark(#142c46,#eef3f9);--mut:light-dark(#5b6b80,#9fb0c6);--navy:#142c46;
+--red:light-dark(#e8650a,#ff8a2b);--red2:light-dark(#fff0e3,#33210f);--ice:light-dark(#142c46,#bcd2ee);--ice2:light-dark(#e8eef6,#16273d);
+--card:light-dark(#fff,#12233a);--line:light-dark(#dfe5ee,#26384f);--ok:light-dark(#1f7a3d,#5fd38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) 0 max(4vw,14px,env(safe-area-inset-left));border-bottom:4px solid #f97316}
+.marca{display:flex;align-items:center;gap:12px;margin-bottom:10px}.marca img{width:64px;height:64px;border-radius:50%;flex:none;background:#fff}
+header h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.05;font-weight:800}
+header h1 small{display:block;font-size:14px;font-weight:400;opacity:.9}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+nav a.on{background:#f97316;color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+.view{display:none}.view.on{display:block}
+h2{font-size:24px;line-height:1.1;margin:6px 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mut);font-weight:600}
+input,select,textarea{font:16px Archivo,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--ice);outline-offset:1px}
+button,.btn{font:600 15px Archivo,system-ui,sans-serif;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--red2);color:var(--red);text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pri{background:#f97316;color:#fff}.ice{background:var(--ice2);color:var(--ice)}
+.carga{background:var(--navy);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.carga h3{margin:0 0 8px;font-size:17px;color:#fff}
+.carga .btn.ice{background:#f97316;color:#fff}.carga .note{color:#c9d5e4}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border-radius:12px;padding:8px 12px;display:flex;gap:8px;align-items:baseline}
+.chip b{font-size:22px;font-weight:800;color:var(--red)}.chip span{font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.ficha{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px 12px;position:relative}
+.ficha::before{content:"";position:absolute;left:12px;right:12px;top:-1px;border-top:3px dashed var(--red)}
+.ficha h4{margin:4px 0 2px;font-size:19px;line-height:1.15}
+.ficha .end{color:var(--mut);font-size:15px}
+.ficha ul{list-style:none;padding:0;margin:10px 0;display:flex;flex-wrap:wrap;gap:6px}
+.ficha li{background:var(--red2);color:var(--red);border-radius:8px;padding:3px 9px;font-size:14px;font-weight:600}
+.ficha .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ficha .acts button,.ficha .acts a{padding:8px 12px;font-size:14px}
+.selo{position:absolute;right:12px;top:12px;font-size:12px;font-weight:800;border:2px solid currentColor;border-radius:6px;padding:1px 7px;transform:rotate(-4deg)}
+.s-agendado{color:var(--ice)}.s-entregue{color:var(--red)}.s-recolhido{color:var(--ok)}
+.meta{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:4px}
+.pago{color:var(--ok);font-weight:700}.npago{color:var(--red);font-weight:700}
+form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 14px;max-width:820px}
+.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}.c2{grid-column:span 2}
+fieldset{grid-column:span 6;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0}
+legend{font-weight:800;padding:0 6px}
+.q{display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--red2);border-radius:10px;padding:6px 8px}
+.q span{font-size:14px;font-weight:600;color:var(--ink)}
+.q span{display:flex;flex-direction:column}.pu{font-size:13px;font-weight:400;color:var(--mut)}
+.tot{grid-column:1/-1;text-align:right;font-size:16px;padding-top:4px}.tot b{font-size:24px;font-weight:800;color:var(--red);margin-left:8px}
+.q input{width:64px;text-align:center;padding:6px;min-height:40px}
+.ac{position:relative}
+.sug{position:absolute;z-index:5;left:0;right:0;top:100%;background:var(--card);border:1.5px solid var(--line);border-radius:10px;margin-top:4px;max-height:300px;overflow:auto;display:none;box-shadow:0 8px 24px #0003}
+.sug button{display:block;width:100%;text-align:left;background:none;color:var(--ink);border-radius:0;white-space:normal;font-weight:400;border-bottom:1px solid var(--line)}
+.sug button small{color:var(--mut);display:block}
+.empty{padding:28px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:16px}
+.note{font-size:13px;color:var(--mut)}
+.ruas{columns:2 300px;column-gap:28px}
+.bairro{break-inside:avoid;margin:0 0 16px}
+.bairro h4{margin:0 0 4px;color:var(--red);font-size:16px}
+.bairro a{display:block;color:var(--ink);text-decoration:none;padding:3px 0;font-size:15px;border-bottom:1px dotted var(--line)}
+.bairro a:hover{color:var(--ice)}
+.scroll{overflow-x:auto;max-width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--navy);color:#fff;border-radius:14px;padding:12px 14px}.kpi span{display:block;font-size:13px;color:#c9d5e4}.kpi b{font-size:clamp(20px,2.2vw,26px);font-weight:800;white-space:nowrap}
+.painel{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.painel h3{margin:0 0 4px;font-size:17px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}.duo .painel{margin:0}
+.duo{margin-bottom:14px}
+.cols{display:flex;align-items:stretch;gap:4px;height:240px;padding-top:22px;border-bottom:1px solid var(--line)}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;cursor:pointer;background:none;border:0;padding:0;min-height:0;border-radius:6px}
+.col i{display:block;width:min(70%,40px);background:var(--red);border-radius:4px 4px 0 0;min-height:2px}
+.col.off i{opacity:.35}.col em{font-style:normal;font-size:12px;color:var(--mut);position:absolute;bottom:-20px}
+.col small{font-size:11px;color:var(--ink);font-weight:600;white-space:nowrap;margin-bottom:2px}
+.col .tip{display:none;position:absolute;bottom:calc(100% + 4px);background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:8px;white-space:nowrap;z-index:3;font-weight:400}
+.col:hover .tip,.col:focus-visible .tip{display:block}
+.cols+*{margin-top:26px}
+.hb{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.hb div{background:var(--red2);border-radius:4px;height:14px}.hb div i{display:block;height:100%;background:var(--red);border-radius:4px}
+.hb b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.heat{border-collapse:collapse;width:100%;font-size:14px}.heat th,.heat td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+.heat th:first-child,.heat td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}.heat td{font-variant-numeric:tabular-nums}
+.heat tr:last-child td{font-weight:800}
+@media(max-width:600px){.kpi b{font-size:20px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.col small{display:none}.cols{height:200px}.hb{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;display:none;z-index:9}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);max-width:380px}
+@media(max-width:600px){.c4,.c3,.c2{grid-column:span 6}.ruas{columns:1}fieldset{grid-template-columns:1fr}nav a{padding:10px 9px;font-size:14px}.marca img{width:52px;height:52px}header h1{font-size:22px}}
+@media(prefers-reduced-motion:no-preference){.ficha{transition:transform .15s}.ficha:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="marca"><img src="logo.png" alt="Logo Chiquinho Mesas e Cadeiras" width="64" height="64"><h1>Chiquinho Mesas e Cadeiras <small>Aluguel de mesas, cadeiras, richô, toalhas, tampões e gelo</small></h1></div>
+  <nav id="nav">
+    <a href="#agenda" data-v="agenda">Agenda</a>
+    <a href="#novo" data-v="novo">Novo aluguel</a>
+    <a href="#ruas" data-v="ruas">Ruas e bairros</a>
+    <a href="#relatorios" data-v="relatorios">Relatórios</a>
+  </nav>
+</header>
+<main>
+<section class="view" id="v-agenda">
+  <div class="bar">
+    <div><label for="fData">Dia da entrega</label><input type="date" id="fData"></div>
+    <div><label for="fCid">Cidade</label><select id="fCid"><option value="">Todas</option></select></div>
+    <div><label for="fSt">Situação</label><select id="fSt"><option value="">Todas</option><option>Agendado</option><option>Entregue</option><option>Recolhido</option></select></div>
+    <div style="flex:1 1 200px"><label for="fBusca">Buscar cliente, rua ou bairro</label><input id="fBusca" placeholder="Ex.: Maria, Vila Xavier…"></div>
+    <button id="btTodos" type="button">Ver todos os dias</button>
+  </div>
+  <div class="carga" id="carga"></div>
+  <div id="lista" class="grid"></div>
+  <p class="note" id="status">Carregando aluguéis…</p>
+  <div id="backup" class="bar" hidden><button type="button" id="btExp">Baixar backup</button><label class="btn" for="fImp" style="color:var(--red)">Restaurar backup</label><input type="file" id="fImp" accept="application/json,.json" hidden></div>
+</section>
+
+<section class="view" id="v-novo">
+  <h2 id="fTitulo">Novo aluguel</h2>
+  <form id="form" autocomplete="off">
+    <div class="c4"><label for="cliente">Nome do cliente *</label><input id="cliente" required></div>
+    <div class="c2"><label for="tel">Telefone</label><input id="tel" inputmode="tel" placeholder="(16) 9…"></div>
+    <div class="c2"><label for="cidade">Cidade *</label><select id="cidade" required></select></div>
+    <div class="c4 ac"><label for="rua">Rua *</label><input id="rua" required placeholder="Digite o nome da rua"><div class="sug" id="sug"></div></div>
+    <div class="c2"><label for="numero">Número *</label><input id="numero" required inputmode="numeric"></div>
+    <div class="c2"><label for="bairro">Bairro *</label><input id="bairro" required list="dlBairros"><datalist id="dlBairros"></datalist></div>
+    <div class="c2"><label for="comp">Complemento / referência</label><input id="comp" placeholder="Salão, fundos…"></div>
+    <fieldset><legend>Itens</legend><div style="display:contents" id="itens"></div></fieldset>
+    <div class="c2"><label for="entrega">Data da entrega *</label><input type="date" id="entrega" required></div>
+    <div class="c2"><label for="hora">Horário</label><input type="time" id="hora"></div>
+    <div class="c2"><label for="retirada">Data da retirada</label><input type="date" id="retirada"></div>
+    <div class="c2"><label for="frete">Frete (R$)</label><input id="frete" inputmode="decimal" placeholder="0,00"></div>
+    <div class="c2"><label for="valor">Valor total (R$) · itens + frete</label><input id="valor" inputmode="decimal" placeholder="0,00"></div>
+    <div class="c2"><label for="sit">Situação</label><select id="sit"><option>Agendado</option><option>Entregue</option><option>Recolhido</option></select></div>
+    <div class="c2"><label for="pago">Pagamento</label><select id="pago"><option value="">Não pago</option><option value="1">Pago</option></select></div>
+    <div class="c6"><label for="obs">Observações</label><textarea id="obs" rows="2"></textarea></div>
+    <div class="c6" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="pri" type="submit" id="btSalvar">Salvar aluguel</button>
+      <a class="btn ice" id="btMapaForm" href="#" target="_blank" rel="noopener">Ver endereço no Google Maps</a>
+      <button type="button" id="btCancelar">Limpar</button>
+    </div>
+  </form>
+</section>
+
+<section class="view" id="v-ruas">
+  <h2>Ruas e bairros</h2>
+  <div class="bar">
+    <div><label for="rCid">Cidade</label><select id="rCid"></select></div>
+    <div><label for="rBairro">Bairro</label><select id="rBairro"><option value="">Todos</option></select></div>
+    <div style="flex:1 1 220px"><label for="rBusca">Buscar rua</label><input id="rBusca" placeholder="Nome da rua"></div>
+  </div>
+  <p class="note" id="rInfo"></p>
+  <div class="ruas" id="rLista"></div>
+</section>
+<section class="view" id="v-relatorios">
+  <h2>Relatórios</h2>
+  <div class="bar">
+    <div><label for="rAno">Ano</label><select id="rAno"></select></div>
+    <div><label for="rMes">Mês</label><select id="rMes"></select></div>
+    <div><label for="rCidR">Cidade</label><select id="rCidR"><option value="">Todas</option></select></div>
+    <button class="pri" type="button" id="btXls">Baixar planilha Excel</button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="painel"><h3 id="tFat"></h3><p class="note">Toque num mês para ver só ele.</p><div class="cols" id="gFat"></div></div>
+  <div class="duo">
+    <div class="painel"><h3 id="tItens"></h3><div id="gItens"></div></div>
+    <div class="painel"><h3 id="tCid"></h3><div id="gCid"></div></div>
+  </div>
+  <div class="painel"><h3 id="tHeatT"></h3><div class="scroll"><table class="heat" id="tHeat"></table></div></div>
+</section>
+</main>
+<dialog id="dlg"><p id="dlgTxt"></p><div style="display:flex;gap:8px;justify-content:end"><button id="dlgNo">Cancelar</button><button class="pri" id="dlgSim">Excluir</button></div></dialog>
+<div class="toast" id="toast"></div>
+<script>
+{
+const CIDADES=["Américo Brasiliense","Araraquara","Matão","Rincão","Santa Lúcia","São Carlos"];
+const ITENS=[["jogos","Jogos (mesa + cadeiras)"],["mesas","Mesas avulsas"],["cadeiras","Cadeiras avulsas"],["riches","Richô"],["toalhas","Toalhas"],["t6","Tampão 6 lugares"],["t8","Tampão 8 lugares"],["g3","Gelo 3 kg"],["g5","Gelo 5 kg"]];
+/* preço unitário: [Américo Brasiliense, demais cidades]; richô e toalha sem preço definido */
+const PRECOS={jogos:[8,11],mesas:[5,7],cadeiras:[2,3],riches:[0,0],toalhas:[0,0],t6:[5,5],t8:[5,5],g3:[8,8],g5:[12,12]};
+const preco=(k,c)=>PRECOS[k]?.[c=="Américo Brasiliense"?0:1]||0;
+const brl=n=>n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=s=>parseFloat(String(s||"").replace(/\./g,"").replace(",","."))||0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const hoje=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const fmtD=d=>d?d.split("-").reverse().join("/"):"";
+const toast=t=>{const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2200)};
+const endTxt=a=>`${a.rua}, ${a.numero} - ${a.bairro}, ${a.cidade} - SP`;
+const mapsUrl=a=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(endTxt(a));
+
+let RUAS={},ALUG=[],editId=null,db=null,col=null;
+
+/* selects */
+const opts=CIDADES.map(c=>`<option>${c}</option>`).join("");
+$("fCid").insertAdjacentHTML("beforeend",opts);$("cidade").innerHTML=opts;$("rCid").innerHTML=opts;
+$("cidade").value="Araraquara";$("rCid").value="Araraquara";
+$("itens").innerHTML=ITENS.map(([k,n])=>`<div class="q"><span>${n}<small class="pu" id="p_${k}"></small></span><input type="number" min="0" inputmode="numeric" id="i_${k}" value="0" aria-label="${n}"></div>`).join("")+`<div class="tot" id="totItens"></div>`;
+function calc(sobrescrever=true){const c=$("cidade").value;let t=0;
+  for(const[k]of ITENS){const q=Math.max(0,parseInt($("i_"+k).value)||0),p=preco(k,c);t+=q*p;
+    $("p_"+k).textContent=p?(q?`R$ ${brl(p)} × ${q} = R$ ${brl(p*q)}`:`R$ ${brl(p)} cada`):"sem preço"}
+  const fr=num($("frete").value);$("totItens").innerHTML=`Itens R$ ${brl(t)}${fr?` + frete R$ ${brl(fr)}`:""} · Total <b>R$ ${brl(t+fr)}</b>`;if(sobrescrever)$("valor").value=brl(t+fr);return t+fr}
+$("frete").addEventListener("input",()=>calc());
+$("itens").addEventListener("input",()=>calc());
+$("itens").addEventListener("focusin",e=>{if(e.target.matches("input"))e.target.select()});
+
+/* navegação */
+const VIEWS=["agenda","novo","ruas","relatorios"];
+function rota(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"agenda";
+  for(const x of VIEWS){$("v-"+x).classList.toggle("on",x==v)}
+  for(const a of document.querySelectorAll("nav a"))a.classList.toggle("on",a.dataset.v==v);
+  if(v=="ruas")renderRuas();if(v=="relatorios")renderRel()}
+addEventListener("hashchange",rota);
+
+/* ruas */
+function ruasDe(c){const d=RUAS[c];if(!d)return[];if(!d.list)d.list=d.r.map(([n,b,cep])=>({n,b:d.b[b]||"",cep:String(cep||"").replace(/^(\d{5})(\d{3})$/,"$1-$2"),k:norm(n)}));return d.list}
+fetch("ruas.json").then(r=>r.json()).then(j=>{RUAS=j;atualizaBairros();if(location.hash=="#ruas")renderRuas()}).catch(()=>{$("rInfo").textContent="Lista de ruas indisponível no momento."});
+
+function atualizaBairros(){const bs=[...new Set(ruasDe($("cidade").value).map(r=>r.b))].filter(Boolean).sort((a,b)=>a.localeCompare(b,"pt"));
+  $("dlBairros").innerHTML=bs.map(b=>`<option value="${esc(b)}">`).join("")}
+
+const sug=$("sug");
+$("rua").addEventListener("input",()=>{const t=norm($("rua").value).trim();if(t.length<2){sug.style.display="none";return}
+  const ws=t.split(/\s+/);const res=ruasDe($("cidade").value).filter(r=>ws.every(w=>r.k.includes(w)||norm(r.b).includes(w))).slice(0,15);
+  if(!res.length){sug.style.display="none";return}
+  sug.innerHTML=res.map((r,i)=>`<button type="button" data-i="${i}">${esc(r.n)}<small>${esc(r.b)}${r.cep?" · CEP "+esc(r.cep):""}</small></button>`).join("");
+  sug._res=res;sug.style.display="block"});
+sug.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=sug._res[+b.dataset.i];$("rua").value=r.n;$("bairro").value=r.b;sug.style.display="none";$("numero").focus();mapaForm()});
+document.addEventListener("click",e=>{if(!e.target.closest(".ac"))sug.style.display="none"});
+$("cidade").addEventListener("change",()=>{atualizaBairros();mapaForm();calc()});
+function mapaForm(){const a={rua:$("rua").value,numero:$("numero").value,bairro:$("bairro").value,cidade:$("cidade").value};$("btMapaForm").href=mapsUrl(a)}
+for(const id of["rua","numero","bairro"])$(id).addEventListener("change",mapaForm);
+
+function renderRuas(){const c=$("rCid").value,lst=ruasDe(c);const bs=[...new Set(lst.map(r=>r.b))].filter(Boolean).sort((a,b)=>a.localeCompare(b,"pt"));
+  const selB=$("rBairro").value;$("rBairro").innerHTML=`<option value="">Todos (${bs.length})</option>`+bs.map(b=>`<option${b==selB?" selected":""}>${esc(b)}</option>`).join("");
+  const t=norm($("rBusca").value).trim();const ws=t?t.split(/\s+/):[];
+  const f=lst.filter(r=>(!$("rBairro").value||r.b==$("rBairro").value)&&ws.every(w=>r.k.includes(w)));
+  const g={};for(const r of f){(g[r.b||"Sem bairro"]??=new Map()).set(r.n,r)}
+  const keys=Object.keys(g).sort((a,b)=>a.localeCompare(b,"pt"));
+  const nR=new Set(f.map(r=>r.n+"|"+r.b)).size;
+  $("rInfo").textContent=lst.length?`${nR} ruas em ${keys.length} bairros de ${c}. Toque numa rua para abrir no Google Maps.`:`Nenhuma rua cadastrada para ${c}.`;
+  const max=1500;let n=0;
+  $("rLista").innerHTML=keys.map(b=>{if(n>max)return"";const rs=[...g[b].values()].sort((x,y)=>x.n.localeCompare(y.n,"pt"));n+=rs.length;
+    return `<div class="bairro"><h4>${esc(b)}</h4>${rs.map(r=>`<a target="_blank" rel="noopener" href="${"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(`${r.n} - ${b}, ${c} - SP`)}">${esc(r.n)}</a>`).join("")}</div>`}).join("")+(n>max?`<p class="note">Lista cortada. Use a busca ou escolha um bairro para ver o resto.</p>`:"")}
+$("rCid").addEventListener("change",()=>{$("rBairro").value="";renderRuas()});
+$("rBairro").addEventListener("change",renderRuas);$("rBusca").addEventListener("input",renderRuas);
+
+/* formulário */
+function lerForm(){const it={};for(const[k]of ITENS)it[k]=Math.max(0,parseInt($("i_"+k).value)||0);
+  return{cliente:$("cliente").value.trim(),tel:$("tel").value.trim(),cidade:$("cidade").value,rua:$("rua").value.trim(),numero:$("numero").value.trim(),bairro:$("bairro").value.trim(),comp:$("comp").value.trim(),
+  itens:it,entrega:$("entrega").value,hora:$("hora").value,retirada:$("retirada").value,frete:$("frete").value.trim(),valor:$("valor").value.trim(),status:$("sit").value,pago:!!$("pago").value,obs:$("obs").value.trim()}}
+function limpar(){$("form").reset();for(const[k]of ITENS)$("i_"+k).value=0;$("cidade").value="Araraquara";$("entrega").value=$("fData").value||hoje();editId=null;$("fTitulo").textContent="Novo aluguel";$("btSalvar").textContent="Salvar aluguel";atualizaBairros();mapaForm();calc()}
+function editar(id){const a=ALUG.find(x=>x.id==id);if(!a)return;editId=id;
+  for(const k of["cliente","tel","cidade","rua","numero","bairro","comp","entrega","hora","retirada","frete","valor","obs"])$(k).value=a[k]||"";
+  $("sit").value=a.status||"Agendado";$("pago").value=a.pago?"1":"";for(const[k]of ITENS)$("i_"+k).value=a.itens?.[k]||0;
+  $("fTitulo").textContent="Editar aluguel de "+a.cliente;$("btSalvar").textContent="Salvar alterações";atualizaBairros();mapaForm();calc(!a.valor);location.hash="novo"}
+$("btCancelar").addEventListener("click",limpar);
+$("form").addEventListener("submit",async e=>{e.preventDefault();const d=lerForm();
+  if(!Object.values(d.itens).some(v=>v>0)){toast("Informe a quantidade de pelo menos um item");return}
+  const id=editId||("a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  const old=ALUG.find(x=>x.id==id);d.criado=old?.criado||new Date().toISOString();
+  $("btSalvar").disabled=true;
+  try{await salvar(id,d);toast(editId?"Aluguel atualizado":"Aluguel salvo");$("fData").value=d.entrega;limpar();location.hash="agenda"}
+  catch(err){toast("Não foi possível salvar: "+(err?.code||"erro"))}
+  $("btSalvar").disabled=false});
+
+/* armazenamento */
+async function salvar(id,d){if(col){await col.doc(id).set(d)}else{const i=ALUG.findIndex(x=>x.id==id);i>=0?ALUG[i]={id,...d}:ALUG.push({id,...d});local();render()}}
+async function apagar(id){if(col){await col.doc(id).delete()}else{ALUG=ALUG.filter(x=>x.id!=id);local();render()}}
+function local(){try{localStorage.setItem("alugueis",JSON.stringify(ALUG))}catch(e){}}
+
+/* agenda */
+function render(){const dia=$("fData").value,c=$("fCid").value,st=$("fSt").value,t=norm($("fBusca").value).trim();
+  const f=ALUG.filter(a=>(!dia||a.entrega==dia)&&(!c||a.cidade==c)&&(!st||a.status==st)&&(!t||norm([a.cliente,a.rua,a.bairro,a.tel].join(" ")).includes(t)))
+    .sort((x,y)=>(x.entrega+(x.hora||"")).localeCompare(y.entrega+(y.hora||"")));
+  const tot={};for(const a of f)for(const[k]of ITENS)tot[k]=(tot[k]||0)+(+a.itens?.[k]||0);
+  const soma=f.reduce((s,a)=>s+num(a.valor),0),aberto=f.filter(a=>!a.pago).reduce((s,a)=>s+num(a.valor),0);
+  const chips=ITENS.filter(([k])=>tot[k]).map(([k,n])=>`<div class="chip"><b>${tot[k]}</b><span>${n}</span></div>`).join("")
+    +(soma?`<div class="chip"><b>R$ ${brl(soma)}</b><span>total${aberto?` · R$ ${brl(aberto)} a receber`:""}</span></div>`:"");
+  const way=f.filter(a=>a.status!="Recolhido").slice(0,10).map(endTxt);
+  const rotaUrl=way.length?"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(way[way.length-1])+(way.length>1?"&waypoints="+encodeURIComponent(way.slice(0,-1).join("|")):""):"";
+  $("carga").innerHTML=`<h3>${dia?"Carga do dia "+fmtD(dia):"Carga de todos os aluguéis listados"} · ${f.length} ${f.length==1?"entrega":"entregas"}</h3>
+    <div class="chips">${chips||'<span class="note">Nenhum item para separar.</span>'}</div>
+    ${rotaUrl?`<p style="margin:10px 0 0"><a class="btn ice" target="_blank" rel="noopener" href="${rotaUrl}">Abrir rota das entregas no Google Maps</a></p>`:""}`;
+  $("lista").innerHTML=f.length?f.map(a=>{const its=ITENS.filter(([k])=>+a.itens?.[k]).map(([k,n])=>`<li>${+a.itens[k]} ${esc(n)}</li>`).join("");
+    const st=a.status||"Agendado";
+    return `<article class="ficha"><span class="selo s-${norm(st)}">${esc(st)}</span>
+    <h4>${esc(a.cliente)}</h4><div class="end">${esc(a.rua)}, ${esc(a.numero)}${a.comp?" ("+esc(a.comp)+")":""}<br>${esc(a.bairro)} · ${esc(a.cidade)}</div>
+    <div class="meta"><span>Entrega ${fmtD(a.entrega)}${a.hora?" às "+esc(a.hora):""}</span>${a.retirada?`<span>Retirada ${fmtD(a.retirada)}</span>`:""}${a.tel?`<span>${esc(a.tel)}</span>`:""}</div>
+    <ul>${its}</ul>
+    <div class="meta">${a.valor?`<span>Total R$ ${esc(a.valor)}</span>`:""}${num(a.frete)?`<span>frete R$ ${esc(a.frete)}</span>`:""}<span class="${a.pago?"pago":"npago"}">${a.pago?"Pago":"Não pago"}</span></div>
+    ${a.obs?`<p class="note" style="margin:6px 0 0">${esc(a.obs)}</p>`:""}
+    <div class="acts"><a class="btn ice" target="_blank" rel="noopener" href="${mapsUrl(a)}">Mapa</a>
+    <button data-a="st" data-id="${esc(a.id)}">${st=="Agendado"?"Marcar entregue":st=="Entregue"?"Marcar recolhido":"Voltar p/ agendado"}</button>
+    <button data-a="pg" data-id="${esc(a.id)}">${a.pago?"Desmarcar pago":"Marcar pago"}</button>
+    <button data-a="ed" data-id="${esc(a.id)}">Editar</button><button data-a="rm" data-id="${esc(a.id)}">Excluir</button></div></article>`}).join("")
+    :`<div class="empty">${ALUG.length?"Nenhum aluguel com esses filtros.":"Nenhum aluguel cadastrado ainda."}<br><br><a class="btn pri" href="#novo">Cadastrar aluguel</a></div>`;if($("v-relatorios").classList.contains("on"))renderRel()}
+for(const id of["fData","fCid","fSt","fBusca"])$(id).addEventListener("input",render);
+$("btTodos").addEventListener("click",()=>{$("fData").value="";render()});
+$("lista").addEventListener("click",async e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=ALUG.find(x=>x.id==b.dataset.id);if(!a)return;
+  const {id,...d}=a;
+  try{if(b.dataset.a=="st"){d.status=a.status=="Agendado"||!a.status?"Entregue":a.status=="Entregue"?"Recolhido":"Agendado";await salvar(id,d)}
+  else if(b.dataset.a=="pg"){d.pago=!a.pago;await salvar(id,d)}
+  else if(b.dataset.a=="ed")editar(id);
+  else if(b.dataset.a=="rm"){$("dlgTxt").textContent=`Excluir o aluguel de ${a.cliente}? Isso não pode ser desfeito.`;$("dlg").showModal();$("dlgSim").onclick=async()=>{$("dlg").close();await apagar(id);toast("Aluguel excluído")}}}
+  catch(err){toast("Não foi possível salvar: "+(err?.code||"erro"))}});
+$("dlgNo").addEventListener("click",()=>$("dlg").close());
+
+
+/* relatórios */
+const MESES=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+const MESES_L=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const UN={jogos:"jogos",mesas:"mesas",cadeiras:"cadeiras",riches:"richôs",toalhas:"toalhas",t6:"tampões",t8:"tampões",g3:"sacos",g5:"sacos"};
+const curto=n=>n>=1000?brl(n/1000).replace(/,00$/,"")+" mil":brl(n).replace(/,00$/,"");
+$("rMes").innerHTML=`<option value="">Ano inteiro</option>`+MESES_L.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+$("rCidR").insertAdjacentHTML("beforeend",opts);
+function anos(){const s=new Set([new Date().getFullYear()]);for(const a of ALUG)if(a.entrega)s.add(+a.entrega.slice(0,4));return[...s].sort((a,b)=>b-a)}
+function filtroRel(comMes=true){const y=$("rAno").value,m=$("rMes").value,c=$("rCidR").value;
+  return ALUG.filter(a=>a.entrega&&a.entrega.slice(0,4)==y&&(!comMes||!m||+a.entrega.slice(5,7)==m)&&(!c||a.cidade==c))}
+function periodo(){const m=$("rMes").value;return(m?MESES_L[m-1]+" de ":"")+$("rAno").value}
+function renderRel(){
+  const ys=anos(),cur=$("rAno").value;$("rAno").innerHTML=ys.map(y=>`<option${y==cur?" selected":""}>${y}</option>`).join("");
+  const anoT=filtroRel(false),f=filtroRel(true),mSel=+$("rMes").value;
+  const fat=f.reduce((s,a)=>s+num(a.valor),0),fr=f.reduce((s,a)=>s+num(a.frete),0),rec=f.filter(a=>!a.pago).reduce((s,a)=>s+num(a.valor),0);
+  $("kpis").innerHTML=[["Faturamento","R$ "+brl(fat)],["Aluguéis",f.length],["Ticket médio","R$ "+brl(f.length?fat/f.length:0)],["Frete","R$ "+brl(fr)],["A receber","R$ "+brl(rec)]]
+    .map(([l,v])=>`<div class="kpi"><span>${l} · ${esc(periodo())}</span><b>${v}</b></div>`).join("");
+  /* faturamento por mês */
+  const pm=MESES.map((_,i)=>anoT.filter(a=>+a.entrega.slice(5,7)==i+1));const vm=pm.map(l=>l.reduce((s,a)=>s+num(a.valor),0));const mx=Math.max(...vm,1);
+  $("tFat").textContent=`Faturamento por mês em ${$("rAno").value}`+($("rCidR").value?" · "+$("rCidR").value:"");
+  $("gFat").innerHTML=vm.map((v,i)=>`<button type="button" class="col${mSel&&mSel!=i+1?" off":""}" data-m="${i+1}" aria-label="${MESES_L[i]}: R$ ${brl(v)}">
+    <span class="tip">${MESES_L[i]}: R$ ${brl(v)} · ${pm[i].length} aluguéis</span>${v?`<small>${curto(v)}</small>`:""}<i style="height:${(v/mx*100).toFixed(1)}%"></i><em>${MESES[i]}</em></button>`).join("");
+  /* itens */
+  const q={};for(const a of f)for(const[k]of ITENS)q[k]=(q[k]||0)+(+a.itens?.[k]||0);
+  const it=ITENS.map(([k,n])=>[k,n,q[k]||0]).sort((a,b)=>b[2]-a[2]);const mi=Math.max(...it.map(x=>x[2]),1);
+  $("tItens").textContent="Itens alugados · "+periodo();
+  $("gItens").innerHTML=it.map(([k,n,v])=>`<div class="hb"><span>${n}</span><div><i style="width:${(v/mi*100).toFixed(1)}%"></i></div><b>${v.toLocaleString("pt-BR")}</b></div>`).join("");
+  /* cidades */
+  const fc=filtroRel(true).length,base=ALUG.filter(a=>a.entrega&&a.entrega.slice(0,4)==$("rAno").value&&(!mSel||+a.entrega.slice(5,7)==mSel));
+  const pc=CIDADES.map(c=>{const l=base.filter(a=>a.cidade==c);return[c,l.reduce((s,a)=>s+num(a.valor),0),l.length]}).sort((a,b)=>b[1]-a[1]);const mc=Math.max(...pc.map(x=>x[1]),1);
+  $("tCid").textContent="Faturamento por cidade · "+periodo();
+  $("gCid").innerHTML=pc.map(([c,v,n])=>`<div class="hb" title="${n} aluguéis"><span>${c}</span><div><i style="width:${(v/mc*100).toFixed(1)}%"></i></div><b>R$ ${brl(v)}</b></div>`).join("");
+  /* tabela itens x mês */
+  const tab=ITENS.map(([k,n])=>[n,...pm.map(l=>l.reduce((s,a)=>s+(+a.itens?.[k]||0),0))]);const mh=Math.max(...tab.flatMap(r=>r.slice(1)),1);
+  $("tHeatT").textContent=`Quantidade de cada item por mês em ${$("rAno").value}`;
+  const cel=v=>{const p=Math.round(v/mh*85);return `<td style="background:color-mix(in srgb,var(--red) ${p}%,transparent);${p>50?"color:#fff;":""}">${v||"·"}</td>`};
+  $("tHeat").innerHTML=`<thead><tr><th>Item</th>${MESES.map(m=>`<th>${m}</th>`).join("")}<th>Total</th></tr></thead><tbody>`
+    +tab.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(cel).join("")}<td><b>${r.slice(1).reduce((s,x)=>s+x,0)}</b></td></tr>`).join("")
+    +`<tr><td>Faturamento (R$)</td>${vm.map(v=>`<td>${v?curto(v):"·"}</td>`).join("")}<td>${brl(vm.reduce((s,x)=>s+x,0))}</td></tr></tbody>`;
+}
+$("gFat").addEventListener("click",e=>{const b=e.target.closest(".col");if(!b)return;$("rMes").value=$("rMes").value==b.dataset.m?"":b.dataset.m;renderRel()});
+for(const id of["rAno","rMes","rCidR"])$(id).addEventListener("change",renderRel);
+
+function carregaXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,err)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=ok;s.onerror=err;document.head.appendChild(s)})}
+$("btXls").addEventListener("click",async()=>{
+  const f=filtroRel(true).sort((a,b)=>(a.entrega+(a.hora||"")).localeCompare(b.entrega+(b.hora||"")));
+  const bt=$("btXls");bt.disabled=true;bt.textContent="Gerando planilha…";
+  try{await carregaXLSX();const X=window.XLSX,wb=X.utils.book_new();
+    const linhas=f.map(a=>{const o={"Data entrega":fmtD(a.entrega),"Horário":a.hora||"","Data retirada":fmtD(a.retirada),"Cliente":a.cliente,"Telefone":a.tel||"","Cidade":a.cidade,"Bairro":a.bairro,"Rua":a.rua,"Número":a.numero,"Complemento":a.comp||""};
+      for(const[k,n]of ITENS)o[n]=+a.itens?.[k]||0;o["Frete (R$)"]=num(a.frete);o["Valor total (R$)"]=num(a.valor);o["Pago"]=a.pago?"Sim":"Não";o["Situação"]=a.status||"Agendado";o["Observações"]=a.obs||"";return o});
+    const s1=X.utils.json_to_sheet(linhas.length?linhas:[{"Aviso":"Nenhum aluguel neste período"}]);s1["!cols"]=Object.keys(linhas[0]||{Aviso:1}).map(k=>({wch:Math.max(10,k.length+2)}));
+    X.utils.book_append_sheet(wb,s1,"Aluguéis");
+    const anoT=filtroRel(false);
+    const res=MESES_L.map((m,i)=>{const l=anoT.filter(a=>+a.entrega.slice(5,7)==i+1);const o={"Mês":m,"Aluguéis":l.length};
+      for(const[k,n]of ITENS)o[n]=l.reduce((s,a)=>s+(+a.itens?.[k]||0),0);o["Frete (R$)"]=l.reduce((s,a)=>s+num(a.frete),0);o["Faturamento (R$)"]=l.reduce((s,a)=>s+num(a.valor),0);return o});
+    const tot={"Mês":"Total"};for(const k of Object.keys(res[0]).slice(1))tot[k]=res.reduce((s,r)=>s+r[k],0);res.push(tot);
+    const s2=X.utils.json_to_sheet(res);s2["!cols"]=Object.keys(res[0]).map(k=>({wch:Math.max(10,k.length+2)}));X.utils.book_append_sheet(wb,s2,"Resumo por mês "+$("rAno").value);
+    const pi=ITENS.map(([k,n])=>({"Item":n,"Quantidade":f.reduce((s,a)=>s+(+a.itens?.[k]||0),0),"Preço Américo (R$)":preco(k,"Américo Brasiliense"),"Preço demais cidades (R$)":preco(k,"Araraquara")}));
+    const s3=X.utils.json_to_sheet(pi);s3["!cols"]=[{wch:26},{wch:12},{wch:20},{wch:24}];X.utils.book_append_sheet(wb,s3,"Por item");
+    const buf=X.write(wb,{bookType:"xlsx",type:"array"});
+    const nome=`relatorio-chiquinho-${$("rAno").value}${$("rMes").value?"-"+String($("rMes").value).padStart(2,"0"):""}${$("rCidR").value?"-"+norm($("rCidR").value).replace(/\s+/g,"-"):""}.xlsx`;
+    const dl=window.claude?await window.claude.use("downloads").catch(()=>null):null;
+    if(dl){await dl.save({filename:nome,data:new Blob([buf])});toast("Planilha salva")}
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download=nome;document.body.appendChild(a);a.click();a.remove();toast("Planilha baixada")}
+  }catch(e){toast(e?.code=="declined"?"Download cancelado":"Não foi possível gerar a planilha (precisa de internet)")}
+  bt.disabled=false;bt.textContent="Baixar planilha Excel"});
+
+/* início */
+$("fData").value=hoje();limpar();rota();render();
+const fallback=()=>{try{ALUG=JSON.parse(localStorage.getItem("alugueis")||"[]")}catch(e){ALUG=[]}render();
+  $("status").textContent="Os aluguéis ficam salvos neste aparelho. Baixe um backup de vez em quando para não perder nada.";$("backup").hidden=false};
+$("btExp").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(ALUG,null,1)],{type:"application/json"}));a.download="backup-alugueis-"+hoje()+".json";document.body.appendChild(a);a.click();a.remove()});
+$("fImp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d))throw 0;
+  const m=new Map(ALUG.map(x=>[x.id,x]));for(const x of d)if(x&&x.id)m.set(String(x.id),x);ALUG=[...m.values()];local();render();toast(d.length+" aluguéis restaurados")}catch(err){toast("Arquivo de backup inválido")}e.target.value=""});
+if("serviceWorker" in navigator&&window.top===window&&location.protocol=="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+(async()=>{try{db=window.claude?await window.claude.use("db"):null}catch(e){db=null}
+  if(!db){fallback();return}
+  col=db.collection("alugueis");
+  const tm=setTimeout(()=>{$("status").textContent="Não foi possível conectar ainda. Os dados podem estar desatualizados."},10000);
+  col.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(tm);$("status").textContent=`${s.size} aluguéis salvos na nuvem.`}
+    ALUG=s.docs.map(d=>({id:d.id,...d.data()}));render()},
+    e=>{clearTimeout(tm);$("status").textContent="Erro ao carregar os aluguéis ("+e.code+")."})})();
+}
+</script>
+</body>
+</html>
