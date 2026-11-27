@@ -1,0 +1,8 @@
+{
+ "publicado": null,
+ "precos": {"jogos":[8,11],"mesas":[5,7],"cadeiras":[2,3],"riches":[0,0],"toalhas":[10,10],"t6":[5,5],"t8":[5,5],"g3":[8,8],"g5":[12,12]},
+ "pacotes": {"2":[16,22],"4":[20,25]},
+ "ruasNumero": [],
+ "alugueis": [],
+ "excluidos": {}
+}

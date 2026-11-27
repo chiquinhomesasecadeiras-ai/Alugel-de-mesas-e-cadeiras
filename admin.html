@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Chiquinho</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Página de administração para usar no computador: mesma marca do app (azul-marinho, laranja, branco) */
+:root{--navy:#142c46;--or:#f97316;--or2:#fff0e3;--bg:#f4f6fa;--card:#fff;--ink:#142c46;--mut:#5b6b80;--line:#dfe5ee;--ok:#1f7a3d}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
+header{background:var(--navy);color:#fff;border-bottom:4px solid var(--or);padding:12px max(3vw,14px)}
+.marca{display:flex;align-items:center;gap:12px;max-width:1200px;margin:0 auto}.marca img{width:52px;height:52px;border-radius:50%;background:#fff}
+.marca h1{margin:0;font-size:22px;line-height:1.1}.marca small{display:block;font-weight:400;font-size:13px;color:#c9d5e4}
+.marca a{margin-left:auto;color:#fff;font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:18px max(3vw,14px) 60px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{margin:0 0 4px;font-size:19px}.note{color:var(--mut);font-size:13px;margin:4px 0}
+.pub{background:var(--navy);color:#fff;border:0}.pub .note{color:#c9d5e4}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin:10px 0 14px}.stats b{display:block;font-size:26px;font-weight:800;color:var(--or)}.stats span{font-size:13px;color:#c9d5e4}
+ol{margin:8px 0 0;padding-left:20px}ol li{margin:3px 0}
+.aviso{background:#fff7ed;color:#7c3a06;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+label{display:block;font-size:12px;color:var(--mut);font-weight:600}
+input,select{font:15px Archivo,system-ui,sans-serif;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;min-height:40px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:3px solid #9ec2ea;outline-offset:1px}
+button,.btn{font:600 14px Archivo,system-ui,sans-serif;border:0;border-radius:9px;padding:9px 14px;min-height:40px;cursor:pointer;background:var(--or2);color:#c2560a;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+.pri{background:var(--or);color:#fff}.del{background:none;color:#b42318;padding:6px 8px;min-height:32px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-size:12px;color:var(--mut)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}
+.precos input{width:90px;text-align:right}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+.pin{max-width:320px;margin:40px auto;text-align:center}.dots{display:flex;justify-content:center;gap:14px;margin:16px 0}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--navy)}.dots i.on{background:var(--or);border-color:var(--or)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pad button{justify-content:center;font-size:22px;min-height:56px;background:#e8eef6;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;display:none;z-index:9}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#fff}.chk input{width:18px;min-height:18px}
+</style>
+</head>
+<body>
+<header><div class="marca"><img src="logo.png" alt="Logo Chiquinho Mesas e Cadeiras"><h1>Administração <small>Chiquinho Mesas e Cadeiras · usar no computador</small></h1><a href="index.html">Abrir o app</a></div></header>
+
+<div id="bloq" class="pin">
+  <h2 id="pinTit">Área do administrador</h2><p class="note" id="pinMsg">Digite a senha de 4 dígitos dos relatórios.</p>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div><div class="pad" id="pad"></div>
+</div>
+
+<main id="conteudo" hidden>
+  <section class="card pub">
+    <h2>Publicar para os celulares</h2>
+    <p class="note">Tudo o que você cadastrar ou mudar aqui no computador vai para os celulares pelo arquivo <b>dados.json</b> no GitHub.</p>
+    <div class="stats" id="stats"></div>
+    <div class="row"><button class="pri" id="btPub" type="button">Baixar dados.json</button>
+      <label class="chk"><input type="checkbox" id="incAlug" checked> Incluir os aluguéis no arquivo</label></div>
+    <ol>
+      <li>Clique em <b>Baixar dados.json</b>.</li>
+      <li>No GitHub, abra o repositório do app, clique em <b>Add file → Upload files</b> e arraste o <b>dados.json</b> baixado.</li>
+      <li>Clique em <b>Commit changes</b>. O arquivo antigo é substituído.</li>
+      <li>Em 1 ou 2 minutos, os celulares recebem as mudanças na próxima vez que abrirem o app com internet.</li>
+    </ol>
+    <div class="aviso">Atenção: se o repositório do GitHub for <b>público</b>, qualquer pessoa que souber o endereço consegue abrir o dados.json e ver nomes, endereços e telefones dos clientes. Se preferir não expor, desmarque "Incluir os aluguéis" e publique só preços e ruas.</div>
+  </section>
+
+  <section class="card">
+    <h2>Aluguéis</h2>
+    <p class="note">Para cadastrar ou editar um aluguel no computador, use o próprio app (<a href="index.html#novo">abrir Novo aluguel</a>). Os aluguéis feitos no celular chegam aqui pelo backup.</p>
+    <div class="row" style="margin:10px 0">
+      <div style="flex:1 1 240px"><label for="busca">Buscar</label><input id="busca" placeholder="Cliente, rua, bairro, data…"></div>
+      <label class="btn" for="fBk">Importar backup do celular</label><input type="file" id="fBk" accept=".json,application/json" multiple hidden>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Entrega</th><th>Cliente</th><th>Endereço</th><th>Cidade</th><th class="n">Total</th><th>Pago</th><th></th></tr></thead><tbody id="tbA"></tbody></table></div>
+  </section>
+
+  <div class="duas">
+  <section class="card">
+    <h2>Preços</h2><p class="note">Valor de cada unidade. Américo = Américo Brasiliense; Região = Araraquara e demais cidades.</p>
+    <div class="scroll"><table class="precos"><thead><tr><th>Item</th><th class="n">Américo (R$)</th><th class="n">Região (R$)</th></tr></thead><tbody id="tbP"></tbody></table></div>
+    <h2 style="margin-top:16px;font-size:16px">Pacotes do jogo</h2>
+    <div class="scroll"><table class="precos"><thead><tr><th>Pacote</th><th class="n">Américo (R$)</th><th class="n">Região (R$)</th></tr></thead><tbody id="tbPac"></tbody></table></div>
+    <p class="note">Deixe o pacote com 0 nos dois campos para tirá-lo do app.</p>
+  </section>
+
+  <section class="card">
+    <h2>Ruas conhecidas por número</h2><p class="note">Ligue o número da rua ao nome oficial. O app preenche o nome oficial sozinho quando escolherem essa rua.</p>
+    <div class="row" style="margin:10px 0">
+      <div style="flex:1 1 150px"><label for="nCid">Cidade</label><select id="nCid"></select></div>
+      <div style="flex:1 1 170px"><label for="nBai">Bairro</label><input id="nBai" list="dlB"><datalist id="dlB"></datalist></div>
+      <div style="flex:0 1 110px"><label for="nTipo">Tipo</label><select id="nTipo"><option>Rua</option><option>Avenida</option><option>Travessa</option><option>Alameda</option></select></div>
+      <div style="flex:0 1 80px"><label for="nNum">Nº</label><input id="nNum" inputmode="numeric"></div>
+      <div style="flex:1 1 220px"><label for="nOf">Nome oficial</label><input id="nOf" list="dlR"><datalist id="dlR"></datalist></div>
+      <button class="pri" type="button" id="btAddRua">Adicionar</button>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Cidade</th><th>Bairro</th><th>Rua</th><th>Nome oficial</th><th></th></tr></thead><tbody id="tbR"></tbody></table></div>
+  </section>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const brl=n=>(+n||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=s=>parseFloat(String(s||"").replace(/\./g,"").replace(",","."))||0;
+const fmtD=d=>d?d.split("-").reverse().join("/"):"";
+const toast=t=>{const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2500)};
+const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const CIDADES=["Américo Brasiliense","Araraquara","Matão","Rincão","Santa Lúcia","São Carlos"];
+const ITENS=[["jogos","Jogos (mesa + cadeiras)"],["mesas","Mesas avulsas"],["cadeiras","Cadeiras avulsas"],["riches","Richô"],["toalhas","Toalhas"],["t6","Tampão 6 lugares"],["t8","Tampão 8 lugares"],["g3","Gelo 3 kg"],["g5","Gelo 5 kg"]];
+const PADRAO={precos:{jogos:[8,11],mesas:[5,7],cadeiras:[2,3],riches:[0,0],toalhas:[10,10],t6:[5,5],t8:[5,5],g3:[8,8],g5:[12,12]},pacotes:{"2":[16,22],"4":[20,25]},ruasNumero:[]};
+
+let ALUG=ls.get("alugueis",[]),EXC=ls.get("excluidos",{}),CFG=ls.get("config",null),RUAS={};
+
+/* senha (a mesma dos relatórios do app) */
+let PH=null,ENT="",ETAPA="entrar",PRIM="";
+try{PH=localStorage.getItem("pinRelatorio")}catch(e){}
+async function hashPin(p){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("chiquinho-relatorio:"+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+$("pad").innerHTML=[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":`<button type="button" data-k="${k}">${k}</button>`).join("");
+function tela(){if(!PH&&ETAPA=="entrar")ETAPA="criar1";
+  $("pinTit").textContent={entrar:"Área do administrador",criar1:"Criar senha",criar2:"Confirmar senha"}[ETAPA];
+  if(!$("pinMsg").dataset.fixo)$("pinMsg").textContent={entrar:"Digite a senha de 4 dígitos dos relatórios.",criar1:"Escolha uma senha de 4 dígitos (vale também para os relatórios).",criar2:"Digite a mesma senha de novo."}[ETAPA];
+  [...$("dots").children].forEach((d,i)=>d.classList.toggle("on",i<ENT.length))}
+async function tecla(k){delete $("pinMsg").dataset.fixo;if(k=="⌫"){ENT=ENT.slice(0,-1);tela();return}if(ENT.length>=4)return;ENT+=k;tela();if(ENT.length<4)return;
+  const p=ENT;ENT="";const erro=t=>{$("pinMsg").textContent=t;$("pinMsg").dataset.fixo=1;tela()};
+  if(ETAPA=="entrar"){if(await hashPin(p)==PH)abrir();else erro("Senha incorreta.");return}
+  if(ETAPA=="criar1"){PRIM=p;ETAPA="criar2";tela();return}
+  if(p!=PRIM){ETAPA="criar1";erro("As senhas não são iguais. Comece de novo.");return}
+  PH=await hashPin(p);try{localStorage.setItem("pinRelatorio",PH)}catch(e){}abrir()}
+$("pad").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b)tecla(b.dataset.k)});
+document.addEventListener("keydown",e=>{if($("bloq").hidden)return;if(/^[0-9]$/.test(e.key))tecla(e.key);else if(e.key=="Backspace")tecla("⌫")});
+tela();
+
+/* carregamento */
+async function abrir(){$("bloq").hidden=true;$("conteudo").hidden=false;
+  if(!CFG){try{const r=await fetch("dados.json",{cache:"no-store"});if(r.ok){const d=await r.json();CFG={precos:d.precos,pacotes:d.pacotes,ruasNumero:d.ruasNumero}}}catch(e){}}
+  CFG={...PADRAO,...(CFG||{})};CFG.precos={...PADRAO.precos,...CFG.precos};CFG.ruasNumero=CFG.ruasNumero||[];
+  $("nCid").innerHTML=CIDADES.map(c=>`<option>${c}</option>`).join("");$("nCid").value="Américo Brasiliense";
+  fetch("ruas.json").then(r=>r.json()).then(j=>{RUAS=j;listas()}).catch(()=>{});
+  tudo()}
+function salvaCfg(){ls.set("config",CFG)}
+function tudo(){stats();tabA();tabP();tabR()}
+function stats(){const ult=ls.get("adminPublicado",null);
+  $("stats").innerHTML=[[ALUG.length,"aluguéis neste computador"],[CFG.ruasNumero.length,"ruas por número"],[ult?new Date(ult).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"nunca","último dados.json baixado"]]
+    .map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join("")}
+
+/* aluguéis */
+function tabA(){const t=norm($("busca").value).trim();
+  const l=ALUG.filter(a=>!t||norm([a.cliente,a.rua,a.ruaOficial,a.bairro,a.cidade,fmtD(a.entrega),a.tel].join(" ")).includes(t)).sort((a,b)=>(b.entrega||"").localeCompare(a.entrega||""));
+  $("tbA").innerHTML=l.length?l.map(a=>`<tr><td>${fmtD(a.entrega)}</td><td>${esc(a.cliente)}</td><td>${esc(a.rua)}, ${esc(a.numero)} · ${esc(a.bairro)}</td><td>${esc(a.cidade)}</td><td class="n">R$ ${brl(num(a.valor))}</td><td>${a.pago?"Sim":"Não"}</td><td><button class="del" data-del="${esc(a.id)}">Excluir</button></td></tr>`).join("")
+    :`<tr><td colspan="7" class="note">Nenhum aluguel neste computador ainda.</td></tr>`}
+$("busca").addEventListener("input",tabA);
+$("tbA").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;const a=ALUG.find(x=>x.id==b.dataset.del);if(!a)return;
+  if(b.dataset.ok!="1"){b.dataset.ok="1";b.textContent="Confirmar?";setTimeout(()=>{b.dataset.ok="";b.textContent="Excluir"},3000);return}
+  ALUG=ALUG.filter(x=>x.id!=a.id);EXC[a.id]=new Date().toISOString();ls.set("alugueis",ALUG);ls.set("excluidos",EXC);toast("Aluguel de "+a.cliente+" excluído");tudo()});
+$("fBk").addEventListener("change",async e=>{let n=0;
+  for(const f of e.target.files){try{const d=JSON.parse(await f.text());const lista=Array.isArray(d)?d:(d.alugueis||[]);
+    const m=new Map(ALUG.map(a=>[a.id,a]));for(const a of lista){if(!a||!a.id||EXC[a.id])continue;const l=m.get(a.id);if(!l||(a.atualizado||"")>=(l.atualizado||"")){m.set(a.id,a);n++}}ALUG=[...m.values()]}catch(err){toast("Arquivo inválido: "+f.name)}}
+  ls.set("alugueis",ALUG);toast(n+" aluguéis importados");e.target.value="";tudo()});
+
+/* preços */
+function tabP(){$("tbP").innerHTML=ITENS.map(([k,n])=>`<tr><td>${n}</td>${[0,1].map(i=>`<td class="n"><input inputmode="decimal" data-p="${k}" data-i="${i}" value="${brl(CFG.precos[k]?.[i])}" aria-label="${n} ${i?"região":"Américo"}"></td>`).join("")}</tr>`).join("");
+  $("tbPac").innerHTML=["2","4"].map(k=>`<tr><td>Pacote ${k} dias (por jogo)</td>${[0,1].map(i=>`<td class="n"><input inputmode="decimal" data-pac="${k}" data-i="${i}" value="${brl(CFG.pacotes?.[k]?.[i]||0)}" aria-label="Pacote ${k} dias ${i?"região":"Américo"}"></td>`).join("")}</tr>`).join("")}
+document.querySelector(".precos").closest(".card").addEventListener("change",e=>{const t=e.target;const v=num(t.value);t.value=brl(v);
+  if(t.dataset.p){CFG.precos[t.dataset.p]=[...CFG.precos[t.dataset.p]];CFG.precos[t.dataset.p][+t.dataset.i]=v}
+  if(t.dataset.pac){CFG.pacotes={...CFG.pacotes};const k=t.dataset.pac,p=[...(CFG.pacotes[k]||[0,0])];p[+t.dataset.i]=v;if(p[0]||p[1])CFG.pacotes[k]=p;else delete CFG.pacotes[k]}
+  salvaCfg();toast("Preço salvo neste computador")});
+
+/* ruas por número */
+function listas(){const c=$("nCid").value,l=RUAS[c];if(!l)return;
+  $("dlB").innerHTML=[...l.b].sort((a,b)=>a.localeCompare(b,"pt")).map(b=>`<option value="${esc(b)}">`).join("");
+  const bi=l.b.findIndex(b=>norm(b)==norm($("nBai").value));
+  $("dlR").innerHTML=l.r.filter(r=>bi<0||r[1]==bi).slice(0,400).map(r=>`<option value="${esc(r[0])}">`).join("")}
+$("nCid").addEventListener("change",listas);$("nBai").addEventListener("change",listas);
+function tabR(){const l=[...CFG.ruasNumero].sort((a,b)=>(a.cidade+a.bairro+a.rua).localeCompare(b.cidade+b.bairro+b.rua,"pt",{numeric:true}));
+  $("tbR").innerHTML=l.length?l.map(r=>`<tr><td>${esc(r.cidade)}</td><td>${esc(r.bairro)}</td><td>${esc(r.rua)}</td><td>${esc(r.oficial)}</td><td><button class="del" data-r="${esc(r.cidade+"|"+r.bairro+"|"+r.rua)}">Excluir</button></td></tr>`).join("")
+    :`<tr><td colspan="5" class="note">Nenhuma rua cadastrada.</td></tr>`}
+$("btAddRua").addEventListener("click",()=>{const c=$("nCid").value,b=$("nBai").value.trim(),n=$("nNum").value.trim(),o=$("nOf").value.trim();
+  if(!b||!n||!o){toast("Preencha bairro, número e nome oficial");return}
+  const rua=`${$("nTipo").value} ${n}`;CFG.ruasNumero=CFG.ruasNumero.filter(r=>!(r.cidade==c&&norm(r.bairro)==norm(b)&&norm(r.rua)==norm(rua)));
+  CFG.ruasNumero.push({cidade:c,bairro:b,rua,oficial:o});salvaCfg();$("nNum").value="";$("nOf").value="";$("nNum").focus();toast(rua+" adicionada");tudo()});
+$("tbR").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;CFG.ruasNumero=CFG.ruasNumero.filter(r=>r.cidade+"|"+r.bairro+"|"+r.rua!=b.dataset.r);salvaCfg();tudo()});
+
+/* publicar */
+$("btPub").addEventListener("click",()=>{const agora=new Date().toISOString();
+  const d={publicado:agora,precos:CFG.precos,pacotes:CFG.pacotes,ruasNumero:CFG.ruasNumero,alugueis:$("incAlug").checked?ALUG:[],excluidos:$("incAlug").checked?EXC:{}};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:"application/json"}));a.download="dados.json";document.body.appendChild(a);a.click();a.remove();
+  ls.set("adminPublicado",agora);ls.set("dadosVersao",agora);stats();toast("dados.json baixado. Agora envie para o GitHub.")});
+}
+</script>
+</body>
+</html>

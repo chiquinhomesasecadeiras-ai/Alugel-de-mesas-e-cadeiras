@@ -331,8 +331,8 @@ $("form").addEventListener("submit",async e=>{e.preventDefault();const d=lerForm
   $("btSalvar").disabled=false});
 
 /* armazenamento */
-async function salvar(id,d){if(col){await col.doc(id).set(d)}else{const i=ALUG.findIndex(x=>x.id==id);i>=0?ALUG[i]={id,...d}:ALUG.push({id,...d});local();render()}}
-async function apagar(id){if(col){await col.doc(id).delete()}else{ALUG=ALUG.filter(x=>x.id!=id);local();render()}}
+async function salvar(id,d){d.atualizado=new Date().toISOString();if(col){await col.doc(id).set(d)}else{const i=ALUG.findIndex(x=>x.id==id);i>=0?ALUG[i]={id,...d}:ALUG.push({id,...d});local();render()}}
+async function apagar(id){if(col){await col.doc(id).delete()}else{ALUG=ALUG.filter(x=>x.id!=id);try{const ex=JSON.parse(localStorage.getItem("excluidos")||"{}");ex[id]=new Date().toISOString();localStorage.setItem("excluidos",JSON.stringify(ex))}catch(e){}local();render()}}
 function local(){try{localStorage.setItem("alugueis",JSON.stringify(ALUG))}catch(e){}}
 
 /* agenda */
@@ -535,7 +535,8 @@ function ruaForm(){if(MODO!="numero")return{rua:$("rua").value.trim(),ruaModo:""
   const n=$("ruaNum").value.trim();return{rua:n?`${$("ruaTipo").value} ${n}`:"",ruaModo:"numero",ruaTipo:$("ruaTipo").value,ruaNum:n,ruaOficial:$("ruaOficial").value.trim()}}
 /* lembra o nome oficial já usado antes para a mesma rua numerada no mesmo bairro */
 function lembraOficial(){if(MODO!="numero"||$("ruaOficial").value.trim())return;const r=ruaForm();if(!r.rua)return;
-  const x=ALUG.find(a=>a.ruaModo=="numero"&&a.ruaOficial&&a.cidade==$("cidade").value&&norm(a.bairro)==norm($("bairro").value)&&norm(a.rua)==norm(r.rua));
+  const x=ALUG.find(a=>a.ruaModo=="numero"&&a.ruaOficial&&a.cidade==$("cidade").value&&norm(a.bairro)==norm($("bairro").value)&&norm(a.rua)==norm(r.rua))
+    ||(()=>{const m=RUAS_NUM.find(z=>z.cidade==$("cidade").value&&norm(z.bairro)==norm($("bairro").value)&&norm(z.rua)==norm(r.rua));return m&&{ruaOficial:m.oficial,cliente:"cadastro do admin"}})();
   if(x){$("ruaOficial").value=x.ruaOficial;$("ofInfo").textContent=`Preenchido com o nome usado no aluguel de ${x.cliente}.`;mapaForm()}}
 for(const id of["ruaNum","ruaTipo","bairro"])$(id).addEventListener("change",lembraOficial);
 $("ruaNum").addEventListener("input",mapaForm);$("ruaTipo").addEventListener("change",mapaForm);$("ruaOficial").addEventListener("change",mapaForm);
@@ -577,8 +578,22 @@ $("pinVoltar").addEventListener("click",()=>{PIN_TROCA=false;RELOK=true;renderRe
 
 /* início */
 $("fData").value=hoje();limpar();rota();render();
+/* dados publicados pelo admin (dados.json no GitHub) */
+let RUAS_NUM=[];
+function aplicaConfig(c){if(!c)return;if(c.precos)for(const k in c.precos)if(Array.isArray(c.precos[k]))PRECOS[k]=c.precos[k].map(Number);
+  if(c.pacotes){for(const k of Object.keys(PACOTES))delete PACOTES[k];for(const k in c.pacotes)PACOTES[k]=c.pacotes[k].map(Number)}
+  if(Array.isArray(c.ruasNumero))RUAS_NUM=c.ruasNumero}
+function mesclar(lista,excl){const m=new Map(ALUG.map(a=>[a.id,a]));let n=0;
+  for(const a of lista||[]){if(!a||!a.id)continue;const l=m.get(a.id);if(!l||(a.atualizado||"")>(l.atualizado||"")){m.set(a.id,a);n++}}
+  for(const[id,t]of Object.entries(excl||{})){const l=m.get(id);if(l&&(l.atualizado||"")<=t){m.delete(id);n++}}
+  ALUG=[...m.values()];return n}
+async function puxaDadosPublicados(){try{const cfg=JSON.parse(localStorage.getItem("config")||"null");aplicaConfig(cfg)}catch(e){}
+  try{const r=await fetch("dados.json",{cache:"no-store"});if(!r.ok)return;const d=await r.json();
+    const ult=localStorage.getItem("dadosVersao");aplicaConfig(d);try{localStorage.setItem("config",JSON.stringify({precos:d.precos,pacotes:d.pacotes,ruasNumero:d.ruasNumero}))}catch(e){}
+    if(d.publicado&&d.publicado!==ult){const n=mesclar(d.alugueis,d.excluidos);local();localStorage.setItem("dadosVersao",d.publicado);if(n)toast(n+" aluguéis atualizados pelo admin")}
+    render();if(MODO!==undefined)calc(false)}catch(e){}}
 const fallback=()=>{try{PIN_HASH=localStorage.getItem("pinRelatorio")||null}catch(e){PIN_HASH=null}try{ALUG=JSON.parse(localStorage.getItem("alugueis")||"[]")}catch(e){ALUG=[]}render();
-  $("status").textContent="Os aluguéis ficam salvos neste aparelho. Baixe um backup de vez em quando para não perder nada.";$("backup").hidden=false};
+  $("status").textContent="Os aluguéis ficam salvos neste aparelho. Baixe um backup de vez em quando para não perder nada.";$("backup").hidden=false;puxaDadosPublicados()};
 $("btExp").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(ALUG,null,1)],{type:"application/json"}));a.download="backup-alugueis-"+hoje()+".json";document.body.appendChild(a);a.click();a.remove()});
 $("fImp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d))throw 0;
   const m=new Map(ALUG.map(x=>[x.id,x]));for(const x of d)if(x&&x.id)m.set(String(x.id),x);ALUG=[...m.values()];local();render();toast(d.length+" aluguéis restaurados")}catch(err){toast("Arquivo de backup inválido")}e.target.value=""});

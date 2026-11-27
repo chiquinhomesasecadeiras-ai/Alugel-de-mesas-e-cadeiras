@@ -18,6 +18,17 @@ App para controlar os aluguéis da loja: clientes, endereços, itens, preços, f
 
 Nesta versão os aluguéis ficam salvos no próprio aparelho. Cada celular tem a sua lista. Use **Baixar backup** na agenda de vez em quando e **Restaurar backup** para passar os dados para outro aparelho.
 
+## Página de administração (computador)
+
+Abra `https://SEU-USUARIO.github.io/chiquinho-app/admin.html` no computador. Ela usa a mesma senha dos relatórios.
+
+- **Aluguéis:** cadastre pelo próprio app no computador (aba Novo aluguel). Para trazer o que foi feito no celular, use "Baixar backup" no celular e "Importar backup do celular" no admin.
+- **Preços e pacotes:** altere os valores de cada item.
+- **Ruas por número:** ligue "Rua 5" ao nome oficial, por bairro.
+- **Publicar:** clique em "Baixar dados.json" e envie o arquivo para o repositório (Add file → Upload files → Commit changes). Os celulares recebem as mudanças na próxima vez que abrirem o app com internet.
+
+Se o repositório for público, o dados.json com aluguéis fica visível para quem souber o endereço. Desmarque "Incluir os aluguéis" para publicar só preços e ruas.
+
 ## Senha dos relatórios
 
 Na primeira vez que abrir a aba Relatórios, o app pede para criar uma senha de 4 dígitos. Nesta versão a senha fica guardada em cada aparelho. Se esquecer a senha, apague os dados do site no navegador (isso também apaga os aluguéis do aparelho, então baixe um backup antes).
