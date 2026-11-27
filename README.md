@@ -20,12 +20,14 @@ Nesta versão os aluguéis ficam salvos no próprio aparelho. Cada celular tem a
 
 ## Página de administração (computador)
 
-Abra `https://SEU-USUARIO.github.io/chiquinho-app/admin.html` no computador. Ela usa a mesma senha dos relatórios.
+Abra `https://SEU-USUARIO.github.io/chiquinho-app/admin.html` no computador. É o mesmo app do celular (Agenda, Novo aluguel, Ruas, Relatórios), com uma aba **Admin** a mais, protegida pela senha dos relatórios.
 
-- **Aluguéis:** cadastre pelo próprio app no computador (aba Novo aluguel). Para trazer o que foi feito no celular, use "Baixar backup" no celular e "Importar backup do celular" no admin.
-- **Preços e pacotes:** altere os valores de cada item.
-- **Ruas por número:** ligue "Rua 5" ao nome oficial, por bairro.
-- **Publicar:** clique em "Baixar dados.json" e envie o arquivo para o repositório (Add file → Upload files → Commit changes). Os celulares recebem as mudanças na próxima vez que abrirem o app com internet.
+1. Cadastre ou edite os aluguéis normalmente nas abas Agenda e Novo aluguel.
+2. Quando houver mudanças, aparece um aviso laranja "ainda não publicadas". Abra a aba **Admin** e clique em **Baixar dados.json**.
+3. No GitHub: Add file → Upload files → arraste o dados.json → Commit changes.
+4. Os celulares recebem as mudanças na próxima vez que abrirem o app com internet.
+
+Na aba Admin também dá para mudar preços e pacotes, cadastrar ruas conhecidas por número e importar o backup de um celular.
 
 Se o repositório for público, o dados.json com aluguéis fica visível para quem souber o endereço. Desmarque "Incluir os aluguéis" para publicar só preços e ruas.
 
