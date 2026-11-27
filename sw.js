@@ -1,5 +1,5 @@
 // Guarda os arquivos do app para abrir rápido e funcionar sem internet.
-const CACHE = "chiquinho-v2";
+const CACHE = "chiquinho-v7";
 const ARQUIVOS = ["./", "./index.html", "./ruas.json", "./logo.png", "./favicon.png",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./manifest.webmanifest"];
 
